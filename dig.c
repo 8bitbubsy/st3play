@@ -405,20 +405,20 @@ void musmixer(int16_t *buffer, int32_t samples) // 8bb: not directly ported
 	int32_t out32;
 	for (int32_t i = 0; i < samples; i++)
 	{
-		// 8bb: left channel - 1-bit triangular dithering
-		fPrng = (float)random32() * (1.0f / (UINT32_MAX+1.0f)); // -0.5f .. 0.5f
+		// 8bb: left channel - TPDF dither
+		fPrng = (float)random32() * (float)(1.0 / (UINT32_MAX+1.0)); // -0.5f .. 0.5f
 		fOut = audio.fMixBufferL[i] * audio.fMixingVol;
 		fOut = (fOut + fPrng) - fPrngStateL;
 		fPrngStateL = fPrng;
-		out32 = (int32_t)fOut;
+		out32 = (int32_t)roundf(fOut);
 		*buffer++ = (int16_t)(CLAMP(out32, INT16_MIN, INT16_MAX));
 
-		// 8bb: right channel - 1-bit triangular dithering
-		fPrng = (float)random32() * (1.0f / (UINT32_MAX+1.0f)); // -0.5f .. 0.5f
+		// 8bb: right channel - TPDF dither
+		fPrng = (float)random32() * (float)(1.0 / (UINT32_MAX+1.0)); // -0.5f .. 0.5f
 		fOut = audio.fMixBufferR[i] * audio.fMixingVol;
 		fOut = (fOut + fPrng) - fPrngStateR;
 		fPrngStateR = fPrng;
-		out32 = (int32_t)fOut;
+		out32 = (int32_t)roundf(fOut);
 		*buffer++ = (int16_t)(CLAMP(out32, INT16_MIN, INT16_MAX));
 
 		// 8bb: clear what we read from the mixing buffer
